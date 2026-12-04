@@ -14,7 +14,7 @@
     .status-pill {
       display: inline-flex; align-items: center; gap: 6px;
       padding: 5px 10px; border-radius: 99px; font-size: 11.5px; font-weight: 800;
-      background: rgba(245, 158, 11, 0.14); border: 1px solid rgba(245, 158, 11, 0.4); color: #fbbf24;
+      background: rgba(16, 185, 129, 0.14); border: 1px solid rgba(16, 185, 129, 0.45); color: #34d399;
     }
   </style>
 </head>
@@ -30,56 +30,73 @@
       </div>
 
       <div style="margin-bottom:16px;">
-        <span class="status-pill">FIREBASE SYNC: NOT CONNECTED</span>
+        <span class="status-pill">FIREBASE CONNECTED: ibn-e-sina-cyber-shield</span>
       </div>
 
       <p style="font-size:13px;color:var(--text-secondary);margin:0 0 16px;line-height:1.5;">
-        Standalone administrator interface. Completely separated from the Student Selfie Camera App. No live student data is exposed or fetched in this offline phase.
+        Sign in with the Administrator Email and Password you created in Firebase Authentication.
       </p>
 
       <form id="adminLoginForm" style="display:grid;gap:12px;">
         <div>
-          <label for="admUser" style="display:block;font-size:12.5px;font-weight:700;margin-bottom:5px;">Administrator Username</label>
-          <input id="admUser" class="field" type="text" value="admin" autocomplete="username" required>
+          <label for="admEmail" style="display:block;font-size:12.5px;font-weight:700;margin-bottom:5px;">Administrator Email</label>
+          <input id="admEmail" class="field" type="email" placeholder="admin@ibnesina.edu.pk" autocomplete="email" required>
         </div>
         <div>
-          <label for="admPass" style="display:block;font-size:12.5px;font-weight:700;margin-bottom:5px;">Passcode</label>
-          <input id="admPass" class="field" type="password" value="CyberShield@2026" autocomplete="current-password" required>
+          <label for="admPass" style="display:block;font-size:12.5px;font-weight:700;margin-bottom:5px;">Password</label>
+          <input id="admPass" class="field" type="password" placeholder="Enter Firebase Admin password" autocomplete="current-password" required>
         </div>
         <div id="loginError" style="display:none;color:#f87171;font-size:12.5px;font-weight:600;"></div>
-        <button type="submit" class="btn btn-primary" style="width:100%;justify-content:center;">Sign In to Admin Portal</button>
+        <button type="submit" id="btnSignIn" class="btn btn-primary" style="width:100%;justify-content:center;">Sign In with Firebase</button>
       </form>
-
-      <div style="margin-top:14px;padding-top:12px;border-top:1px solid var(--border-subtle);font-size:11.5px;color:var(--text-muted);">
-        <strong>DEVELOPMENT-ONLY PREVIEW CREDENTIALS</strong> (not secure production auth — Firebase Authentication is NOT CONNECTED): <strong>admin</strong> / <strong>CyberShield@2026</strong>
-      </div>
     </section>
   </main>
 
-  <script src="js/utils.js"></script>
-  <script src="js/admin-auth.js"></script>
-  <script>
-    (function () {
-      if (window.AdminPortalAuth.getSession()) {
-        window.location.replace('index.html');
-        return;
-      }
-      const form = document.getElementById('adminLoginForm');
-      const errBox = document.getElementById('loginError');
-      form.addEventListener('submit', function (e) {
-        e.preventDefault();
-        const res = window.AdminPortalAuth.login(
-          document.getElementById('admUser').value,
+  <script type="module">
+    import { initializeApp } from "https://www.gstatic.com/firebasejs/10.14.1/firebase-app.js";
+    import { getAuth, signInWithEmailAndPassword, onAuthStateChanged } from "https://www.gstatic.com/firebasejs/10.14.1/firebase-auth.js";
+
+    const firebaseConfig = {
+      apiKey: "AIzaSyBXV7f0KnCHfNI2zGoYhNnvZwIYNetLiXo",
+      authDomain: "ibn-e-sina-cyber-shield.firebaseapp.com",
+      projectId: "ibn-e-sina-cyber-shield",
+      storageBucket: "ibn-e-sina-cyber-shield.firebasestorage.app",
+      messagingSenderId: "401346755233",
+      appId: "1:401346755233:web:bc9bdf8ff0d89434064ee0",
+      measurementId: "G-YSLYKBWWZM"
+    };
+
+    const app = initializeApp(firebaseConfig);
+    const auth = getAuth(app);
+
+    onAuthStateChanged(auth, (user) => {
+      if (user) window.location.replace('index.html');
+    });
+
+    const form = document.getElementById('adminLoginForm');
+    const errBox = document.getElementById('loginError');
+    const btn = document.getElementById('btnSignIn');
+
+    form.addEventListener('submit', async (e) => {
+      e.preventDefault();
+      errBox.style.display = 'none';
+      btn.disabled = true;
+      btn.textContent = 'Signing in...';
+      try {
+        await signInWithEmailAndPassword(
+          auth,
+          document.getElementById('admEmail').value.trim(),
           document.getElementById('admPass').value
         );
-        if (!res.ok) {
-          errBox.textContent = res.error;
-          errBox.style.display = 'block';
-          return;
-        }
         window.location.replace('index.html');
-      });
-    })();
+      } catch (err) {
+        errBox.textContent = err.message || 'Sign in failed. Check your Firebase Admin email and password.';
+        errBox.style.display = 'block';
+      } finally {
+        btn.disabled = false;
+        btn.textContent = 'Sign In with Firebase';
+      }
+    });
   </script>
 </body>
 </html>

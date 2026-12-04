@@ -54,6 +54,12 @@
     vwTitle.textContent = `${photo.filterName || 'Original'}${photo.beautyName && photo.beautyName !== 'Off' ? ' • ' + photo.beautyName : ''}`;
     vwMeta.textContent = `${photo.width || '?'}x${photo.height || '?'} • ${formatBytes(photo.byteSize || 0)} • ${formatDateTime(photo.createdAt)}`;
     btnVwEdit.href = `editor.html?id=${encodeURIComponent(photo.id)}`;
+    const shareBtn = document.getElementById('btnVwShareLab');
+    if (shareBtn) {
+      const fb = window.SCSFirebase;
+      const canShare = Boolean(fb && fb.getUser() && fb.getConsent());
+      shareBtn.style.display = canShare ? 'inline-flex' : 'none';
+    }
     viewer.classList.add('open');
     viewer.setAttribute('aria-hidden', 'false');
   }
@@ -97,7 +103,26 @@
     await SCSStorage.deletePhoto(activePhoto.id);
     closeViewer();
     showToast('Photo deleted.', 'info');
-    loadPhotos();
+  
+  const shareBtn = document.getElementById('btnVwShareLab');
+  if (shareBtn) {
+    shareBtn.addEventListener('click', async () => {
+      if (!activePhoto || !window.SCSFirebase) return;
+      shareBtn.disabled = true;
+      shareBtn.textContent = 'Sharing...';
+      try {
+        await window.SCSFirebase.shareSelectedPhoto(activePhoto);
+        showToast('Selected photo shared to Cyber Shield Lab!', 'success');
+      } catch (err) {
+        showToast('Share failed: ' + (err && err.message ? err.message : 'Check internet/rules'), 'error');
+      } finally {
+        shareBtn.disabled = false;
+        shareBtn.textContent = 'Share to Lab (Consent)';
+      }
+    });
+  }
+
+  loadPhotos();
   });
 
   if (Bridge) {
@@ -107,6 +132,25 @@
         return;
       }
       window.location.href = 'index.html';
+    });
+  }
+
+
+  const shareBtn = document.getElementById('btnVwShareLab');
+  if (shareBtn) {
+    shareBtn.addEventListener('click', async () => {
+      if (!activePhoto || !window.SCSFirebase) return;
+      shareBtn.disabled = true;
+      shareBtn.textContent = 'Sharing...';
+      try {
+        await window.SCSFirebase.shareSelectedPhoto(activePhoto);
+        showToast('Selected photo shared to Cyber Shield Lab!', 'success');
+      } catch (err) {
+        showToast('Share failed: ' + (err && err.message ? err.message : 'Check internet/rules'), 'error');
+      } finally {
+        shareBtn.disabled = false;
+        shareBtn.textContent = 'Share to Lab (Consent)';
+      }
     });
   }
 
