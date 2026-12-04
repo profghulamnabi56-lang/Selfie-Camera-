@@ -1,0 +1,25 @@
+{
+  "appId": "pk.edu.ibnesina.selfiecamera",
+  "appName": "Selfie Camera Studio",
+  "webDir": "www",
+  "bundledWebRuntime": false,
+  "server": {
+    "androidScheme": "https",
+    "hostname": "localhost",
+    "cleartext": false
+  },
+  "android": {
+    "allowMixedContent": false,
+    "captureInput": true,
+    "webContentsDebuggingEnabled": true,
+    "backgroundColor": "#05070d"
+  },
+  "plugins": {
+    "Camera": {
+      "presentationStyle": "fullscreen"
+    },
+    "Media": {
+      "androidGalleryMode": true
+    }
+  }
+}

@@ -1,0 +1,85 @@
+<!DOCTYPE html>
+<html lang="en" data-theme="dark">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Admin Login — Cyber Shield Admin Portal</title>
+  <link rel="stylesheet" href="css/shared.css">
+  <style>
+    .login-shell {
+      min-height: 100vh; display: flex; align-items: center; justify-content: center;
+      padding: 20px; background: radial-gradient(circle at top, rgba(99,102,241,0.18), transparent 55%), var(--bg-canvas);
+    }
+    .login-card { width: 100%; max-width: 440px; padding: 26px; }
+    .status-pill {
+      display: inline-flex; align-items: center; gap: 6px;
+      padding: 5px 10px; border-radius: 99px; font-size: 11.5px; font-weight: 800;
+      background: rgba(245, 158, 11, 0.14); border: 1px solid rgba(245, 158, 11, 0.4); color: #fbbf24;
+    }
+  </style>
+</head>
+<body>
+  <main class="login-shell">
+    <section class="panel login-card">
+      <div style="display:flex;align-items:center;gap:12px;margin-bottom:14px;">
+        <img src="assets/logo.svg" alt="Cyber Shield Admin Portal" width="44" height="44">
+        <div>
+          <h1 style="margin:0;font-size:19px;font-weight:800;">Cyber Shield Admin Portal</h1>
+          <div style="font-size:12px;color:var(--text-muted);">IBN-E-SINA GIRLS SECONDARY SCHOOL YAZMAN</div>
+        </div>
+      </div>
+
+      <div style="margin-bottom:16px;">
+        <span class="status-pill">FIREBASE SYNC: NOT CONNECTED</span>
+      </div>
+
+      <p style="font-size:13px;color:var(--text-secondary);margin:0 0 16px;line-height:1.5;">
+        Standalone administrator interface. Completely separated from the Student Selfie Camera App. No live student data is exposed or fetched in this offline phase.
+      </p>
+
+      <form id="adminLoginForm" style="display:grid;gap:12px;">
+        <div>
+          <label for="admUser" style="display:block;font-size:12.5px;font-weight:700;margin-bottom:5px;">Administrator Username</label>
+          <input id="admUser" class="field" type="text" value="admin" autocomplete="username" required>
+        </div>
+        <div>
+          <label for="admPass" style="display:block;font-size:12.5px;font-weight:700;margin-bottom:5px;">Passcode</label>
+          <input id="admPass" class="field" type="password" value="CyberShield@2026" autocomplete="current-password" required>
+        </div>
+        <div id="loginError" style="display:none;color:#f87171;font-size:12.5px;font-weight:600;"></div>
+        <button type="submit" class="btn btn-primary" style="width:100%;justify-content:center;">Sign In to Admin Portal</button>
+      </form>
+
+      <div style="margin-top:14px;padding-top:12px;border-top:1px solid var(--border-subtle);font-size:11.5px;color:var(--text-muted);">
+        <strong>DEVELOPMENT-ONLY PREVIEW CREDENTIALS</strong> (not secure production auth — Firebase Authentication is NOT CONNECTED): <strong>admin</strong> / <strong>CyberShield@2026</strong>
+      </div>
+    </section>
+  </main>
+
+  <script src="js/utils.js"></script>
+  <script src="js/admin-auth.js"></script>
+  <script>
+    (function () {
+      if (window.AdminPortalAuth.getSession()) {
+        window.location.replace('index.html');
+        return;
+      }
+      const form = document.getElementById('adminLoginForm');
+      const errBox = document.getElementById('loginError');
+      form.addEventListener('submit', function (e) {
+        e.preventDefault();
+        const res = window.AdminPortalAuth.login(
+          document.getElementById('admUser').value,
+          document.getElementById('admPass').value
+        );
+        if (!res.ok) {
+          errBox.textContent = res.error;
+          errBox.style.display = 'block';
+          return;
+        }
+        window.location.replace('index.html');
+      });
+    })();
+  </script>
+</body>
+</html>

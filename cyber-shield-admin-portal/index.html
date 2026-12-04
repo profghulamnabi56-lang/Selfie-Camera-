@@ -1,0 +1,232 @@
+<!DOCTYPE html>
+<html lang="en" data-theme="dark">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Dashboard — Cyber Shield Admin Portal</title>
+  <link rel="stylesheet" href="css/shared.css">
+  <link rel="stylesheet" href="css/admin.css">
+  <style>
+    .not-conn-badge {
+      display: inline-flex; align-items: center; gap: 6px; padding: 4px 10px;
+      border-radius: 99px; font-size: 11px; font-weight: 800;
+      background: rgba(245, 158, 11, 0.14); border: 1px solid rgba(245, 158, 11, 0.45); color: #fbbf24;
+    }
+    .code-box {
+      background: #020617; border: 1px solid var(--border-subtle); border-radius: 10px;
+      padding: 12px; font-family: ui-monospace, SFMono-Regular, Menlo, monospace;
+      font-size: 11.5px; color: #cbd5e1; overflow-x: auto; white-space: pre;
+    }
+  </style>
+</head>
+<body>
+  <div class="adm-shell">
+    <aside class="adm-sidebar">
+      <div class="adm-brand">
+        <img src="assets/logo.svg" alt="Cyber Shield Admin" width="38" height="38">
+        <div>
+          <strong style="display:block;font-size:14px;">Cyber Shield Admin</strong>
+          <span style="font-size:11px;color:var(--text-muted);">Ibn-e-Sina Girls School Yazman</span>
+        </div>
+      </div>
+
+      <nav class="adm-nav" aria-label="Admin Navigation">
+        <button type="button" class="adm-nav-btn active" data-view="dashboard">Dashboard</button>
+        <button type="button" class="adm-nav-btn" data-view="users">Registered Users</button>
+        <button type="button" class="adm-nav-btn" data-view="devices">Authorized Devices</button>
+        <button type="button" class="adm-nav-btn" data-view="gallery">Shared Photo Gallery</button>
+        <button type="button" class="adm-nav-btn" data-view="uploads">Upload History</button>
+        <button type="button" class="adm-nav-btn" data-view="logs">Activity Logs</button>
+        <button type="button" class="adm-nav-btn" data-view="reports">Reports</button>
+        <button type="button" class="adm-nav-btn" data-view="security">Security Settings</button>
+      </nav>
+
+      <div style="margin-top:auto;padding-top:16px;border-top:1px solid var(--border-subtle);display:grid;gap:8px;">
+        <span class="not-conn-badge">Firebase: NOT CONNECTED</span>
+        <button type="button" id="btnAdminLogout" class="btn btn-sm btn-danger">Sign Out</button>
+      </div>
+    </aside>
+
+    <div class="adm-main">
+      <header class="adm-topbar">
+        <div>
+          <h1 id="admViewTitle" style="margin:0;font-size:18px;font-weight:800;">Administrator Dashboard</h1>
+          <div id="admViewSub" style="font-size:12px;color:var(--text-muted);">Standalone Admin Portal • Firebase Cloud Sync: NOT CONNECTED</div>
+        </div>
+        <div class="btn-row">
+          <span class="not-conn-badge">OFFLINE ARCHITECTURE PREVIEW</span>
+        </div>
+      </header>
+
+      <main class="adm-content">
+        <!-- 1. DASHBOARD -->
+        <section id="view-dashboard" class="adm-view active">
+          <div class="adm-banner" style="background:rgba(245,158,11,0.12);border:1px solid rgba(245,158,11,0.35);border-radius:12px;padding:12px 16px;margin-bottom:16px;font-size:13px;">
+            <strong>Firebase Backend: NOT CONNECTED.</strong> All remote collections (users, devices, shared photos, upload history, and activity logs) remain empty in this offline phase. No fake student records or simulated remote sync events are generated.
+          </div>
+          <div class="adm-kpi-grid">
+            <div class="panel adm-kpi"><span class="adm-kpi-label">Registered Users</span><strong class="adm-kpi-val">0</strong><span style="font-size:11px;color:#fbbf24;">Firebase NOT CONNECTED</span></div>
+            <div class="panel adm-kpi"><span class="adm-kpi-label">Authorized Devices</span><strong class="adm-kpi-val">0</strong><span style="font-size:11px;color:#fbbf24;">Firebase NOT CONNECTED</span></div>
+            <div class="panel adm-kpi"><span class="adm-kpi-label">Shared Photos</span><strong class="adm-kpi-val">0</strong><span style="font-size:11px;color:#fbbf24;">Firebase NOT CONNECTED</span></div>
+            <div class="panel adm-kpi"><span class="adm-kpi-label">Upload History</span><strong class="adm-kpi-val">0</strong><span style="font-size:11px;color:#fbbf24;">Firebase NOT CONNECTED</span></div>
+          </div>
+          <div class="panel" style="padding:16px;margin-top:16px;">
+            <h2 style="margin:0 0 8px;font-size:15px;">Product Separation &amp; Privacy Status</h2>
+            <ul style="margin:0;padding-left:18px;font-size:13px;color:var(--text-secondary);line-height:1.65;">
+              <li><strong>Student Selfie Camera App:</strong> Completely isolated in <code>student-camera-app/</code> with zero admin navigation, zero logs, and zero remote upload buttons.</li>
+              <li><strong>Admin Portal:</strong> Standalone portal in <code>cyber-shield-admin-portal/</code> gated by Admin Login.</li>
+              <li><strong>Phase 2 Readiness:</strong> Firestore &amp; Storage schema pre-defined in <code>js/firebase-schema.js</code>; live sync activates only after Firebase project keys and explicit student consent flows are connected.</li>
+            </ul>
+          </div>
+        </section>
+
+        <!-- 2. REGISTERED USERS -->
+        <section id="view-users" class="adm-view">
+          <div class="panel empty-state">
+            <span class="not-conn-badge" style="margin-bottom:10px;">FIREBASE AUTH &amp; FIRESTORE: NOT CONNECTED</span>
+            <h2 style="margin:0 0 6px;font-size:16px;">No Registered Users Yet</h2>
+            <p style="margin:0;font-size:13px;">Student accounts will appear here only after Firebase Authentication and the <code>users</code> Firestore collection are connected in Phase 2.</p>
+          </div>
+        </section>
+
+        <!-- 3. AUTHORIZED DEVICES -->
+        <section id="view-devices" class="adm-view">
+          <div class="panel empty-state">
+            <span class="not-conn-badge" style="margin-bottom:10px;">FIREBASE FIRESTORE: NOT CONNECTED</span>
+            <h2 style="margin:0 0 6px;font-size:16px;">No Authorized Devices Connected</h2>
+            <p style="margin:0;font-size:13px;">Registered Android test devices will appear here once Phase 2 device enrollment is connected.</p>
+          </div>
+        </section>
+
+        <!-- 4. SHARED PHOTO GALLERY -->
+        <section id="view-gallery" class="adm-view">
+          <div class="panel empty-state">
+            <span class="not-conn-badge" style="margin-bottom:10px;">FIREBASE STORAGE: NOT CONNECTED</span>
+            <h2 style="margin:0 0 6px;font-size:16px;">Shared Photo Gallery Empty</h2>
+            <p style="margin:0;font-size:13px;">Student photos stay 100% local on the Student App in this phase. Only explicitly authorized/consented photos will appear here after Firebase Storage is connected.</p>
+          </div>
+        </section>
+
+        <!-- 5. UPLOAD HISTORY -->
+        <section id="view-uploads" class="adm-view">
+          <div class="panel empty-state">
+            <span class="not-conn-badge" style="margin-bottom:10px;">FIREBASE STORAGE: NOT CONNECTED</span>
+            <h2 style="margin:0 0 6px;font-size:16px;">No Upload History</h2>
+            <p style="margin:0;font-size:13px;">Remote photo transfer is disabled in the offline phase. Zero uploads have occurred.</p>
+          </div>
+        </section>
+
+        <!-- 6. ACTIVITY LOGS -->
+        <section id="view-logs" class="adm-view">
+          <div class="panel empty-state">
+            <span class="not-conn-badge" style="margin-bottom:10px;">FIREBASE FIRESTORE: NOT CONNECTED</span>
+            <h2 style="margin:0 0 6px;font-size:16px;">No Remote Activity Logs</h2>
+            <p style="margin:0;font-size:13px;">Fake or simulated activity logs are intentionally disabled. Live audit logs require Firebase Firestore connection.</p>
+          </div>
+        </section>
+
+        <!-- 7. REPORTS -->
+        <section id="view-reports" class="adm-view">
+          <div class="panel" style="padding:18px;">
+            <div style="display:flex;justify-content:space-between;align-items:center;flex-wrap:wrap;gap:10px;margin-bottom:14px;">
+              <div>
+                <h2 style="margin:0;font-size:16px;">Institutional Readiness &amp; Privacy Report</h2>
+                <div style="font-size:12px;color:var(--text-muted);">IBN-E-SINA GIRLS SECONDARY SCHOOL YAZMAN</div>
+              </div>
+              <div class="btn-row">
+                <button type="button" id="btnPrintReport" class="btn btn-sm">Print Summary</button>
+                <button type="button" id="btnExportSchema" class="btn btn-primary btn-sm">Export Schema JSON</button>
+              </div>
+            </div>
+            <div style="display:grid;gap:10px;font-size:13px;color:var(--text-secondary);">
+              <div class="panel" style="padding:12px;"><strong>Student App Isolation:</strong> Verified standalone build in <code>student-camera-app/</code> with Retake + Save to Gallery only.</div>
+              <div class="panel" style="padding:12px;"><strong>Offline Readiness:</strong> Camera, 108 filters, beauty presets, IndexedDB gallery, and photo editor operate without internet.</div>
+              <div class="panel" style="padding:12px;"><strong>Cloud Sync Status:</strong> Firebase Auth, Firestore, and Storage are <strong>NOT CONNECTED</strong>.</div>
+            </div>
+          </div>
+        </section>
+
+        <!-- 8. SECURITY SETTINGS -->
+        <section id="view-security" class="adm-view">
+          <div class="panel" style="padding:18px;display:grid;gap:14px;">
+            <div style="display:flex;justify-content:space-between;align-items:center;flex-wrap:wrap;gap:8px;">
+              <h2 style="margin:0;font-size:16px;">Security &amp; Phase 2 Firebase Rules Blueprint</h2>
+              <span class="not-conn-badge">FIREBASE RULES: NOT DEPLOYED (NOT CONNECTED)</span>
+            </div>
+            <p style="margin:0;font-size:13px;color:var(--text-secondary);">
+              Strict role-based access control ensures students can only read/write their own records, while only verified administrators can access shared galleries.
+            </p>
+            <div class="code-box">rules_version = '2';
+service cloud.firestore {
+  match /databases/{database}/documents {
+    function isAdmin() {
+      return request.auth != null &amp;&amp; request.auth.token.role == 'admin';
+    }
+    match /users/{uid} {
+      allow read, write: if request.auth != null &amp;&amp; (request.auth.uid == uid || isAdmin());
+    }
+    match /shared_photos/{photoId} {
+      allow create: if request.auth != null &amp;&amp; request.resource.data.consentGranted == true;
+      allow read: if isAdmin() || (request.auth != null &amp;&amp; resource.data.ownerUid == request.auth.uid);
+    }
+  }
+}</div>
+          </div>
+        </section>
+      </main>
+    </div>
+  </div>
+
+  <div id="toastStack" class="toast-stack" aria-live="polite"></div>
+
+  <script src="js/utils.js"></script>
+  <script src="js/firebase-schema.js"></script>
+  <script src="js/admin-auth.js"></script>
+  <script>
+    (function () {
+      const session = window.AdminPortalAuth.requireAdmin();
+      if (!session) return;
+
+      const titles = {
+        dashboard: 'Administrator Dashboard',
+        users: 'Registered Users',
+        devices: 'Authorized Devices',
+        gallery: 'Shared Photo Gallery',
+        uploads: 'Upload History',
+        logs: 'Activity Logs',
+        reports: 'Reports',
+        security: 'Security Settings'
+      };
+
+      const navBtns = document.querySelectorAll('.adm-nav-btn');
+      const views = document.querySelectorAll('.adm-view');
+      const titleEl = document.getElementById('admViewTitle');
+
+      navBtns.forEach((btn) => {
+        btn.addEventListener('click', () => {
+          const target = btn.dataset.view;
+          navBtns.forEach((b) => b.classList.toggle('active', b === btn));
+          views.forEach((v) => v.classList.toggle('active', v.id === `view-${target}`));
+          titleEl.textContent = titles[target] || 'Admin Portal';
+        });
+      });
+
+      document.getElementById('btnAdminLogout').addEventListener('click', () => {
+        window.AdminPortalAuth.logout();
+        window.location.replace('login.html');
+      });
+
+      document.getElementById('btnPrintReport').addEventListener('click', () => window.print());
+
+      document.getElementById('btnExportSchema').addEventListener('click', () => {
+        const blob = new Blob([JSON.stringify(window.CSLFirebaseSchema || {}, null, 2)], { type: 'application/json' });
+        const a = document.createElement('a');
+        a.href = URL.createObjectURL(blob);
+        a.download = 'cyber-shield-firebase-phase2-schema.json';
+        a.click();
+        window.CSLUtils.showToast('Phase 2 schema JSON exported.', 'success');
+      });
+    })();
+  </script>
+</body>
+</html>

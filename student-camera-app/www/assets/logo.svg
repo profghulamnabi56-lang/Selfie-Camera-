@@ -1,0 +1,12 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 64 64" width="64" height="64" fill="none">
+  <defs>
+    <linearGradient id="csl-v2-grad" x1="8" y1="6" x2="56" y2="58" gradientUnits="userSpaceOnUse">
+      <stop offset="0%" stop-color="#38bdf8"/>
+      <stop offset="50%" stop-color="#6366f1"/>
+      <stop offset="100%" stop-color="#ec4899"/>
+    </linearGradient>
+  </defs>
+  <path d="M32 4L10 13.5V30.5C10 44.6 19.4 56.6 32 60C44.6 56.6 54 44.6 54 30.5V13.5L32 4Z" fill="url(#csl-v2-grad)"/>
+  <circle cx="32" cy="31" r="11" fill="#0f172a" fill-opacity="0.35" stroke="#ffffff" stroke-width="3"/>
+  <circle cx="32" cy="31" r="4.5" fill="#ffffff"/>
+</svg>

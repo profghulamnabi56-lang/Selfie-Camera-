@@ -1,0 +1,433 @@
+/* ==========================================================================
+   SELFIE CAMERA STUDIO — STANDALONE MOBILE-FIRST CAMERA UI
+   Zero admin/dashboard clutter; optimized for Android phones & Capacitor APK.
+   ========================================================================== */
+
+body.camera-body {
+  margin: 0;
+  padding: 0;
+  background: #000000;
+  color: #ffffff;
+  overflow: hidden;
+  height: 100dvh;
+  width: 100vw;
+  user-select: none;
+  -webkit-user-select: none;
+}
+
+.camera-viewport {
+  position: relative;
+  width: 100vw;
+  height: 100dvh;
+  background: #05070d;
+  overflow: hidden;
+}
+
+#cameraVideo {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  transform-origin: center center;
+  transition: filter 0.14s ease;
+  background: #05070d;
+}
+
+#cameraTintOverlay,
+#cameraVignetteOverlay {
+  position: absolute;
+  inset: 0;
+  pointer-events: none;
+}
+
+.camera-grid-overlay {
+  position: absolute;
+  inset: 0;
+  pointer-events: none;
+  display: none;
+  background-image:
+    linear-gradient(to right, rgba(255,255,255,0.22) 1px, transparent 1px),
+    linear-gradient(to bottom, rgba(255,255,255,0.22) 1px, transparent 1px);
+  background-size: 33.333% 33.333%;
+}
+.camera-grid-overlay.visible { display: block; }
+
+.screen-flash-overlay {
+  position: fixed;
+  inset: 0;
+  background: #ffffff;
+  opacity: 0;
+  pointer-events: none;
+  z-index: 95;
+  transition: opacity 0.12s ease;
+}
+.screen-flash-overlay.flash-on { opacity: 0.96; }
+
+.countdown-overlay {
+  position: absolute;
+  inset: 0;
+  display: none;
+  align-items: center;
+  justify-content: center;
+  font-size: 96px;
+  font-weight: 900;
+  color: #ffffff;
+  text-shadow: 0 6px 28px rgba(0,0,0,0.75);
+  pointer-events: none;
+  z-index: 40;
+}
+.countdown-overlay.active { display: flex; }
+
+/* Camera Permission / Error Overlay */
+.camera-status-overlay {
+  position: absolute;
+  inset: 0;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  padding: 22px;
+  background: radial-gradient(circle at center, rgba(15, 23, 42, 0.9), rgba(5, 8, 18, 0.96));
+  z-index: 25;
+}
+.camera-status-overlay.hidden { display: none; }
+.camera-status-card {
+  width: 100%;
+  max-width: 390px;
+  background: rgba(15, 23, 42, 0.94);
+  border: 1px solid rgba(148, 163, 184, 0.28);
+  border-radius: 22px;
+  padding: 22px;
+  text-align: center;
+  box-shadow: 0 20px 50px rgba(0, 0, 0, 0.6);
+}
+.camera-status-card h2 { margin: 8px 0 6px; font-size: 18px; }
+.camera-status-card p { margin: 0 0 16px; font-size: 13px; color: #cbd5e1; }
+
+/* Top Floating Controls */
+.cam-topbar {
+  position: absolute;
+  top: 0;
+  left: 0;
+  right: 0;
+  padding: max(12px, env(safe-area-inset-top)) 14px 12px;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+  background: linear-gradient(to bottom, rgba(0,0,0,0.68), transparent);
+  z-index: 30;
+}
+.cam-top-group { display: flex; align-items: center; gap: 8px; }
+
+.cam-pill-btn {
+  border: 1px solid rgba(255,255,255,0.22);
+  background: rgba(15,23,42,0.55);
+  backdrop-filter: blur(10px);
+  -webkit-backdrop-filter: blur(10px);
+  color: #ffffff;
+  border-radius: 99px;
+  height: 38px;
+  padding: 0 12px;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 6px;
+  font-size: 12px;
+  font-weight: 700;
+}
+.cam-pill-btn.icon-only { width: 38px; padding: 0; }
+.cam-pill-btn.active {
+  background: rgba(56, 189, 248, 0.88);
+  border-color: #7dd3fc;
+  color: #0f172a;
+}
+
+.active-filter-chip {
+  position: absolute;
+  top: calc(max(12px, env(safe-area-inset-top)) + 48px);
+  left: 50%;
+  transform: translateX(-50%);
+  padding: 4px 12px;
+  border-radius: 99px;
+  background: rgba(15,23,42,0.58);
+  border: 1px solid rgba(255,255,255,0.18);
+  backdrop-filter: blur(8px);
+  font-size: 11.5px;
+  font-weight: 700;
+  z-index: 28;
+  white-space: nowrap;
+}
+
+/* Right-Side Zoom Rail */
+.zoom-rail {
+  position: absolute;
+  right: 14px;
+  top: 46%;
+  transform: translateY(-50%);
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 6px;
+  padding: 8px 6px;
+  border-radius: 99px;
+  background: rgba(15,23,42,0.54);
+  border: 1px solid rgba(255,255,255,0.2);
+  backdrop-filter: blur(8px);
+  z-index: 30;
+}
+.zoom-btn {
+  width: 32px;
+  height: 32px;
+  border-radius: 50%;
+  border: none;
+  background: rgba(255,255,255,0.14);
+  color: #fff;
+  font-size: 11px;
+  font-weight: 800;
+}
+.zoom-btn.active { background: #38bdf8; color: #0f172a; }
+
+/* Bottom Panel: Beauty Bar + Filter Categories + 108-Filter Carousel + Shutter Dock */
+.cam-bottom-panel {
+  position: absolute;
+  left: 0;
+  right: 0;
+  bottom: 0;
+  padding: 10px 12px max(16px, env(safe-area-inset-bottom));
+  background: linear-gradient(to top, rgba(0,0,0,0.9) 50%, rgba(0,0,0,0.48) 84%, transparent);
+  z-index: 30;
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+}
+
+/* Beauty Effects Quick Bar */
+.beauty-bar {
+  display: none;
+  gap: 6px;
+  overflow-x: auto;
+  scrollbar-width: none;
+  justify-content: center;
+  padding: 4px 2px;
+}
+.beauty-bar.open { display: flex; }
+.beauty-bar::-webkit-scrollbar { display: none; }
+.beauty-pill {
+  border: 1px solid rgba(244, 114, 182, 0.45);
+  background: rgba(15, 23, 42, 0.72);
+  color: #fce7f3;
+  border-radius: 99px;
+  padding: 5px 12px;
+  font-size: 11px;
+  font-weight: 700;
+  white-space: nowrap;
+}
+.beauty-pill.active {
+  background: linear-gradient(135deg, #ec4899, #8b5cf6);
+  border-color: transparent;
+  color: #ffffff;
+}
+
+.filter-cat-strip {
+  display: flex;
+  gap: 6px;
+  overflow-x: auto;
+  scrollbar-width: none;
+  padding: 0 2px;
+}
+.filter-cat-strip::-webkit-scrollbar { display: none; }
+.cam-cat-pill {
+  border: 1px solid rgba(255,255,255,0.2);
+  background: rgba(15,23,42,0.55);
+  color: #e2e8f0;
+  border-radius: 99px;
+  padding: 4px 11px;
+  font-size: 11px;
+  font-weight: 700;
+  white-space: nowrap;
+  flex-shrink: 0;
+}
+.cam-cat-pill.active {
+  background: linear-gradient(135deg, #0ea5e9, #6366f1, #ec4899);
+  border-color: transparent;
+  color: #ffffff;
+}
+
+.filter-carousel {
+  display: flex;
+  gap: 10px;
+  overflow-x: auto;
+  scrollbar-width: none;
+  padding: 2px 4px;
+  align-items: center;
+}
+.filter-carousel::-webkit-scrollbar { display: none; }
+.filter-bubble {
+  border: none;
+  background: transparent;
+  color: #ffffff;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 4px;
+  flex-shrink: 0;
+  width: 62px;
+  padding: 0;
+}
+.filter-orb {
+  width: 48px;
+  height: 48px;
+  border-radius: 50%;
+  border: 2px solid rgba(255,255,255,0.42);
+  display: grid;
+  place-items: center;
+  font-size: 11px;
+  font-weight: 800;
+  color: #ffffff;
+  text-shadow: 0 1px 4px rgba(0,0,0,0.65);
+  transition: transform 0.14s ease, border-color 0.14s ease;
+}
+.filter-bubble.active .filter-orb {
+  transform: scale(1.12);
+  border: 3px solid #38bdf8;
+  box-shadow: 0 0 0 3px rgba(56, 189, 248, 0.35);
+}
+.filter-bubble-name {
+  font-size: 10px;
+  font-weight: 600;
+  max-width: 62px;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+  color: #e2e8f0;
+}
+
+.shutter-dock {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  max-width: 400px;
+  width: 100%;
+  margin: 2px auto 0;
+  padding: 0 10px;
+}
+
+.dock-side-btn {
+  width: 48px;
+  height: 48px;
+  border-radius: 14px;
+  border: 1.5px solid rgba(255,255,255,0.35);
+  background: rgba(15,23,42,0.68);
+  color: #ffffff;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  overflow: hidden;
+  position: relative;
+}
+.dock-side-btn img { width: 100%; height: 100%; object-fit: cover; }
+.dock-count-badge {
+  position: absolute;
+  bottom: 2px;
+  right: 2px;
+  background: rgba(15,23,42,0.88);
+  color: #38bdf8;
+  font-size: 9px;
+  font-weight: 800;
+  padding: 1px 4px;
+  border-radius: 6px;
+}
+
+.shutter-ring {
+  width: 74px;
+  height: 74px;
+  border-radius: 50%;
+  border: 4px solid #ffffff;
+  background: rgba(255,255,255,0.16);
+  display: grid;
+  place-items: center;
+  padding: 0;
+  transition: transform 0.1s ease;
+}
+.shutter-ring:active { transform: scale(0.92); }
+.shutter-core {
+  width: 58px;
+  height: 58px;
+  border-radius: 50%;
+  background: linear-gradient(135deg, #ffffff 0%, #e0f2fe 100%);
+  box-shadow: 0 2px 12px rgba(0,0,0,0.35);
+}
+
+/* Full-Screen Capture Preview — ONLY RETAKE & SAVE TO GALLERY */
+.capture-preview-overlay {
+  position: fixed;
+  inset: 0;
+  background: #020617;
+  z-index: 80;
+  display: none;
+  flex-direction: column;
+}
+.capture-preview-overlay.open { display: flex; }
+.capture-preview-stage {
+  flex: 1;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  padding: 16px;
+  overflow: hidden;
+}
+.capture-preview-stage img {
+  max-width: 100%;
+  max-height: 100%;
+  border-radius: 16px;
+  object-fit: contain;
+  box-shadow: 0 18px 48px rgba(0,0,0,0.65);
+}
+.capture-preview-actions {
+  padding: 16px 20px max(22px, env(safe-area-inset-bottom));
+  background: rgba(15, 23, 42, 0.96);
+  border-top: 1px solid rgba(148, 163, 184, 0.2);
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 12px;
+  max-width: 520px;
+  width: 100%;
+  margin: 0 auto;
+}
+.capture-action-btn {
+  min-height: 48px;
+  font-size: 14.5px;
+  font-weight: 800;
+  letter-spacing: 0.03em;
+}
+
+/* Settings Bottom Sheet & Onboarding */
+.settings-sheet-backdrop {
+  position: fixed;
+  inset: 0;
+  background: rgba(0,0,0,0.68);
+  z-index: 70;
+  display: none;
+  align-items: flex-end;
+  justify-content: center;
+}
+.settings-sheet-backdrop.open { display: flex; }
+.settings-sheet {
+  width: 100%;
+  max-width: 520px;
+  max-height: 84dvh;
+  overflow-y: auto;
+  background: #0f172a;
+  border: 1px solid rgba(148,163,184,0.25);
+  border-radius: 22px 22px 0 0;
+  padding: 20px;
+}
+.setting-row {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  padding: 12px 0;
+  border-bottom: 1px solid rgba(148,163,184,0.14);
+  font-size: 13.5px;
+}
