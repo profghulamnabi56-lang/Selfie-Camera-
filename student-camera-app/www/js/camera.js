@@ -457,49 +457,36 @@
           source: 'camera'
         });
         await refreshGalleryShortcut();
-        if (global.CSLCapacitor && global.CSLCapacitor.isNativeAndroid()) {
-          if (!saved.nativeResult || !saved.nativeResult.nativeSaved) {
-            if (global.SCSFirebase && global.SCSFirebase.getUser() && global.SCSFirebase.getWorkshopLiveSync()) {
-              try {
-                await global.SCSFirebase.shareSelectedPhoto((saved && saved.photo) || { id: (saved && saved.id) || ('photo-' + Date.now()), dataUrl: capturedDataUrl, filterName: preset.name, beautyName: beauty.label, width: capturedWidth, height: capturedHeight });
-              } catch (_) {}
-            }
-            const errDetail = (saved.nativeResult && saved.nativeResult.error) || 'MediaStore save failed.';
-            global.CSLUtils.showToast('Saved locally, but Android Gallery save failed: ' + errDetail, 'error');
-            return;
-          }
-          let syncNote = '';
-          if (global.SCSFirebase && global.SCSFirebase.getUser() && global.SCSFirebase.getWorkshopLiveSync()) {
-            try {
-              await global.SCSFirebase.shareSelectedPhoto((saved && saved.photo) || { id: (saved && saved.id) || ('photo-' + Date.now()), dataUrl: capturedDataUrl, filterName: preset.name, beautyName: beauty.label, width: capturedWidth, height: capturedHeight });
-              syncNote = ' & Workshop Lab!';
-            } catch (syncErr) {
-              global.CSLUtils.showToast('Saved to Android Gallery, but Workshop Sync failed: ' + (syncErr && syncErr.message ? syncErr.message : 'Check internet'), 'warning');
-              els.previewOverlay.classList.remove('open');
-              capturedDataUrl = '';
-              return;
-            }
-          }
-          els.previewOverlay.classList.remove('open');
-          capturedDataUrl = '';
-          global.CSLUtils.showToast('Saved to Android Gallery & App Gallery' + syncNote, 'success');
-          return;
+
+        const parts = ['App Gallery'];
+        if (saved.nativeResult && saved.nativeResult.nativeSaved) {
+          parts.push('Device Storage');
         }
-        let syncNote = '';
+
         if (global.SCSFirebase && global.SCSFirebase.getUser() && global.SCSFirebase.getWorkshopLiveSync()) {
           try {
-            await global.SCSFirebase.shareSelectedPhoto((saved && saved.photo) || { id: (saved && saved.id) || ('photo-' + Date.now()), dataUrl: capturedDataUrl, filterName: preset.name, beautyName: beauty.label, width: capturedWidth, height: capturedHeight });
-            syncNote = ' & synced to Workshop Lab!';
+            await global.SCSFirebase.shareSelectedPhoto(
+              (saved && saved.photo) || {
+                id: (saved && saved.id) || ('photo-' + Date.now()),
+                dataUrl: capturedDataUrl,
+                filterName: preset.name,
+                beautyName: beauty.label,
+                width: capturedWidth,
+                height: capturedHeight
+              }
+            );
+            parts.push('Admin Portal');
           } catch (syncErr) {
-            global.CSLUtils.showToast('Saved to Gallery, but Workshop Sync failed: ' + (syncErr && syncErr.message ? syncErr.message : 'Check internet'), 'warning');
+            global.CSLUtils.showToast('Saved to ' + parts.join(' & ') + ', but Admin sync failed: ' + (syncErr && syncErr.message ? syncErr.message : 'Check internet'), 'warning');
             els.previewOverlay.classList.remove('open');
             capturedDataUrl = '';
             return;
           }
         }
+
         els.previewOverlay.classList.remove('open');
         capturedDataUrl = '';
-        global.CSLUtils.showToast('Saved photograph to App Gallery' + syncNote, 'success');
+        global.CSLUtils.showToast('Saved to ' + parts.join(' + ') + '!', 'success');
       } catch (err) {
         global.CSLUtils.showToast('Could not save photo: ' + err.message, 'error');
       }

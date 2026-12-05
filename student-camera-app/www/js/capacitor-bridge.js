@@ -1,12 +1,10 @@
 /**
  * CAPACITOR NATIVE BRIDGE & OFFLINE ADAPTER
- * Uses bundled ES module imports (window.SCSNativePlugins) — zero deprecated global plugin registry access.
- * Degrades gracefully when opened directly in a desktop or mobile web browser.
+ * Saves captured/edited JPEGs to App Gallery (IndexedDB) and Android Device Storage (Documents/SelfieCameraStudio)
+ * via @capacitor/filesystem without relying on fragile MediaStore album identifiers.
  */
 (function (global) {
   'use strict';
-
-  const ALBUM_NAME = 'Selfie Camera Studio';
 
   function getNative() {
     return global.SCSNativePlugins || null;
@@ -24,9 +22,6 @@
     );
   }
 
-  /**
-   * Request Android runtime camera permission via @capacitor/camera before getUserMedia.
-   */
   async function ensureCameraPermission() {
     if (!isNativeAndroid()) return { granted: true, mode: 'browser' };
     const n = getNative();
@@ -49,9 +44,6 @@
     }
   }
 
-  /**
-   * Register Android hardware Back button behavior when running inside Capacitor APK.
-   */
   function registerBackButton(handler) {
     if (!isNativeAndroid()) return;
     const n = getNative();
@@ -68,9 +60,6 @@
     }
   }
 
-  /**
-   * Native Android Camera fallback via @capacitor/camera if WebView getUserMedia is unavailable.
-   */
   async function captureViaNativeCamera() {
     const n = getNative();
     if (!n || !n.Camera || typeof n.Camera.getPhoto !== 'function') {
@@ -91,105 +80,36 @@
   }
 
   /**
-   * Resolve or create the target album identifier required by @capacitor-community/media on Android.
-   */
-  async function resolveAndroidAlbumIdentifier(Media) {
-    let albumsPath = '';
-    if (typeof Media.getAlbumsPath === 'function') {
-      try {
-        const p = await Media.getAlbumsPath();
-        albumsPath = (p && p.path) || '';
-      } catch (_) {}
-    }
-
-    const pickMatch = (list) => {
-      if (!Array.isArray(list) || !list.length) return null;
-      if (albumsPath) {
-        const exact = list.find((a) => a.name === ALBUM_NAME && a.identifier && a.identifier.startsWith(albumsPath));
-        if (exact) return exact;
-      }
-      return (
-        list.find((a) => a.name === ALBUM_NAME) ||
-        list.find((a) => a.name === 'Camera') ||
-        list.find((a) => a.name === 'Pictures') ||
-        list.find((a) => a.name === 'DCIM') ||
-        list[0]
-      );
-    };
-
-    const existing = await Media.getAlbums();
-    const list = (existing && existing.albums) || [];
-    let target = list.find((a) => a.name === ALBUM_NAME && (!albumsPath || (a.identifier && a.identifier.startsWith(albumsPath))));
-
-    if (!target) {
-      try {
-        await Media.createAlbum({ name: ALBUM_NAME });
-      } catch (_) {}
-      const refreshed = await Media.getAlbums();
-      const refreshedList = (refreshed && refreshed.albums) || [];
-      target = pickMatch(refreshedList);
-    }
-
-    if (target && target.identifier) {
-      return target.identifier;
-    }
-    if (albumsPath) {
-      return `${albumsPath.replace(/\/+$/, '')}/${ALBUM_NAME}`;
-    }
-    throw new Error('Could not resolve any Android Gallery album identifier.');
-  }
-
-  /**
-   * Save an actual JPEG photograph to Android Photos/Gallery (MediaStore) via
-   * @capacitor/filesystem (Directory.Cache) + @capacitor-community/media.
+   * Save JPEG directly to Android Documents/SelfieCameraStudio via @capacitor/filesystem.
+   * Reliable across Android 10-14 without Media.getAlbums() / albumIdentifier issues.
    */
   async function saveToNativeAndroidGallery(dataUrl, fileName) {
     if (!isNativeAndroid()) {
       return { nativeSaved: false, mode: 'browser_indexeddb' };
     }
     const n = getNative();
-    if (!n || !n.Filesystem || !n.Media) {
-      return {
-        nativeSaved: false,
-        mode: 'missing_native_plugins',
-        error: 'Native Filesystem or Media plugin is not bundled. Run npm run build before npx cap sync android.'
-      };
+    if (!n || !n.Filesystem) {
+      return { nativeSaved: false, mode: 'no_filesystem_plugin' };
     }
-
-    const cacheDir = (n.Directory && n.Directory.Cache) || 'CACHE';
     const base64Data = dataUrl.includes(',') ? dataUrl.split(',')[1] : dataUrl;
-    const baseNameNoExt = String(fileName || ('selfie-' + Date.now())).replace(/\.[^/.]+$/, '');
-    const tempFileName = `${baseNameNoExt}.jpg`;
-    let tempWritten = false;
+    const baseName = String(fileName || ('selfie-' + Date.now())).replace(/\.[^/.]+$/, '');
+    const targetPath = `SelfieCameraStudio/${baseName}.jpg`;
+    const docsDir = (n.Directory && n.Directory.Documents) || 'DOCUMENTS';
 
     try {
-      const savedFile = await n.Filesystem.writeFile({
-        path: tempFileName,
+      const res = await n.Filesystem.writeFile({
+        path: targetPath,
         data: base64Data,
-        directory: cacheDir
+        directory: docsDir,
+        recursive: true
       });
-      tempWritten = true;
-
-      const albumIdentifier = await resolveAndroidAlbumIdentifier(n.Media);
-      await n.Media.savePhoto({
-        path: savedFile.uri,
-        albumIdentifier,
-        fileName: baseNameNoExt
-      });
-
-      return { nativeSaved: true, mode: 'android_mediastore_gallery', album: ALBUM_NAME, fileName: baseNameNoExt };
+      return { nativeSaved: true, mode: 'android_documents', uri: res && res.uri ? res.uri : targetPath };
     } catch (err) {
       return {
         nativeSaved: false,
-        mode: 'android_mediastore_error',
-        error: err && err.message ? err.message : 'Failed to write image to Android Gallery.'
+        mode: 'android_filesystem_error',
+        error: err && err.message ? err.message : 'Device storage write failed.'
       };
-    } finally {
-      if (tempWritten) {
-        try {
-          await n.Filesystem.deleteFile({ path: tempFileName, directory: cacheDir });
-        } catch (_) {}
-      }
     }
   }
 

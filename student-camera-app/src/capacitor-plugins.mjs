@@ -2,7 +2,6 @@ import { Capacitor } from '@capacitor/core';
 import { App } from '@capacitor/app';
 import { Camera } from '@capacitor/camera';
 import { Filesystem, Directory } from '@capacitor/filesystem';
-import { Media } from '@capacitor-community/media';
 
 import { initializeApp, getApps } from 'firebase/app';
 import {
@@ -32,8 +31,7 @@ window.SCSNativePlugins = {
   App,
   Camera,
   Filesystem,
-  Directory,
-  Media
+  Directory
 };
 
 window.SCSFirebaseSDK = {
