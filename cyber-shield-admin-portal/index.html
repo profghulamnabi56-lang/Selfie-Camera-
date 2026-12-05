@@ -230,7 +230,8 @@ service cloud.firestore {
     const app = initializeApp(firebaseConfig);
     const auth = getAuth(app);
     const db = getFirestore(app);
-    const { escHtml, showToast } = window.CSLUtils;
+    const escHtml = window.CSLUtils.escapeHtml;
+const showToast = window.CSLUtils.showToast;
 
     const liveState = { users: [], devices: [], shared_photos: [], upload_history: [], activity_logs: [] };
 
