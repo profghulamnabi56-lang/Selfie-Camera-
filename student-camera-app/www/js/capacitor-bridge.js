@@ -94,19 +94,49 @@
    * Resolve or create the target album identifier required by @capacitor-community/media on Android.
    */
   async function resolveAndroidAlbumIdentifier(Media) {
+    let albumsPath = '';
+    if (typeof Media.getAlbumsPath === 'function') {
+      try {
+        const p = await Media.getAlbumsPath();
+        albumsPath = (p && p.path) || '';
+      } catch (_) {}
+    }
+
+    const pickMatch = (list) => {
+      if (!Array.isArray(list) || !list.length) return null;
+      if (albumsPath) {
+        const exact = list.find((a) => a.name === ALBUM_NAME && a.identifier && a.identifier.startsWith(albumsPath));
+        if (exact) return exact;
+      }
+      return (
+        list.find((a) => a.name === ALBUM_NAME) ||
+        list.find((a) => a.name === 'Camera') ||
+        list.find((a) => a.name === 'Pictures') ||
+        list.find((a) => a.name === 'DCIM') ||
+        list[0]
+      );
+    };
+
     const existing = await Media.getAlbums();
     const list = (existing && existing.albums) || [];
-    let target = list.find((a) => a.name === ALBUM_NAME);
+    let target = list.find((a) => a.name === ALBUM_NAME && (!albumsPath || (a.identifier && a.identifier.startsWith(albumsPath))));
+
     if (!target) {
-      await Media.createAlbum({ name: ALBUM_NAME });
+      try {
+        await Media.createAlbum({ name: ALBUM_NAME });
+      } catch (_) {}
       const refreshed = await Media.getAlbums();
       const refreshedList = (refreshed && refreshed.albums) || [];
-      target = refreshedList.find((a) => a.name === ALBUM_NAME) || refreshedList[0];
+      target = pickMatch(refreshedList);
     }
-    if (!target || !target.identifier) {
-      throw new Error('Could not resolve Android Gallery album identifier.');
+
+    if (target && target.identifier) {
+      return target.identifier;
     }
-    return target.identifier;
+    if (albumsPath) {
+      return `${albumsPath.replace(/\/+$/, '')}/${ALBUM_NAME}`;
+    }
+    throw new Error('Could not resolve any Android Gallery album identifier.');
   }
 
   /**
