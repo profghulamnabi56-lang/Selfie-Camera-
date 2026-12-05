@@ -4,6 +4,7 @@
 
   const CONSENT_KEY = 'scs_cloud_consent_v1';
   const DEVICE_KEY = 'scs_device_id_v1';
+  const WORKSHOP_SYNC_KEY = 'scs_workshop_live_sync_v1';
 
   let fbApp = null;
   let fbAuth = null;
@@ -26,6 +27,15 @@
 
   function setConsent(val) {
     localStorage.setItem(CONSENT_KEY, val ? 'true' : 'false');
+    if (!val) localStorage.setItem(WORKSHOP_SYNC_KEY, 'false');
+  }
+
+  function getWorkshopLiveSync() {
+    return getConsent() && localStorage.getItem(WORKSHOP_SYNC_KEY) === 'true';
+  }
+
+  function setWorkshopLiveSync(val) {
+    localStorage.setItem(WORKSHOP_SYNC_KEY, val ? 'true' : 'false');
   }
 
   function isSdkReady() {
@@ -199,6 +209,8 @@
     getUser: () => currentUser,
     getConsent,
     setConsent,
+    getWorkshopLiveSync,
+    setWorkshopLiveSync,
     getDeviceId,
     registerOrSignIn,
     signOutStudent,

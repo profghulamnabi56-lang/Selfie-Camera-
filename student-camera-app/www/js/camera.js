@@ -391,14 +391,38 @@
             global.CSLUtils.showToast('Saved locally, but Android Gallery save failed: ' + errDetail, 'error');
             return;
           }
+          let syncNote = '';
+          if (global.SCSFirebase && global.SCSFirebase.getUser() && global.SCSFirebase.getWorkshopLiveSync()) {
+            try {
+              await global.SCSFirebase.shareSelectedPhoto(saved.photo);
+              syncNote = ' & Workshop Lab!';
+            } catch (syncErr) {
+              global.CSLUtils.showToast('Saved to Android Gallery, but Workshop Sync failed: ' + (syncErr && syncErr.message ? syncErr.message : 'Check internet'), 'warning');
+              els.previewOverlay.classList.remove('open');
+              capturedDataUrl = '';
+              return;
+            }
+          }
           els.previewOverlay.classList.remove('open');
           capturedDataUrl = '';
-          global.CSLUtils.showToast('Saved to Android Gallery & App Gallery!', 'success');
+          global.CSLUtils.showToast('Saved to Android Gallery & App Gallery' + syncNote, 'success');
           return;
+        }
+        let syncNote = '';
+        if (global.SCSFirebase && global.SCSFirebase.getUser() && global.SCSFirebase.getWorkshopLiveSync()) {
+          try {
+            await global.SCSFirebase.shareSelectedPhoto(saved.photo);
+            syncNote = ' & synced to Workshop Lab!';
+          } catch (syncErr) {
+            global.CSLUtils.showToast('Saved to Gallery, but Workshop Sync failed: ' + (syncErr && syncErr.message ? syncErr.message : 'Check internet'), 'warning');
+            els.previewOverlay.classList.remove('open');
+            capturedDataUrl = '';
+            return;
+          }
         }
         els.previewOverlay.classList.remove('open');
         capturedDataUrl = '';
-        global.CSLUtils.showToast('Saved photograph to App Gallery!', 'success');
+        global.CSLUtils.showToast('Saved photograph to App Gallery' + syncNote, 'success');
       } catch (err) {
         global.CSLUtils.showToast('Could not save photo: ' + err.message, 'error');
       }
