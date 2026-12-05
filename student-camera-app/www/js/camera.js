@@ -288,6 +288,78 @@
     isCapturing = false;
   }
 
+
+  function showCloudMsg(text, isError) {
+    const box = document.getElementById('fbAuthMsg');
+    if (box) {
+      box.textContent = text;
+      box.style.display = text ? 'block' : 'none';
+      box.style.background = isError ? 'rgba(239,68,68,0.16)' : 'rgba(16,185,129,0.16)';
+      box.style.color = isError ? '#fca5a5' : '#6ee7b7';
+      box.style.border = isError ? '1px solid rgba(239,68,68,0.4)' : '1px solid rgba(16,185,129,0.4)';
+    }
+  }
+
+  function syncCloudUI() {
+    const fb = global.SCSFirebase;
+    const outBox = document.getElementById('cloudSignedOutBox');
+    const inBox = document.getElementById('cloudSignedInBox');
+    const lbl = document.getElementById('fbUserLabel');
+    const chk = document.getElementById('chkCloudConsent');
+    const chkLive = document.getElementById('chkWorkshopLiveSync');
+    const badge = document.getElementById('workshopSyncBadge');
+    if (!outBox || !inBox || !fb) return;
+    const user = fb.getUser();
+    if (user) {
+      outBox.style.display = 'none';
+      inBox.style.display = 'grid';
+      lbl.textContent = 'Signed in: ' + (user.email || 'Student');
+      if (chk) chk.checked = fb.getConsent();
+      if (chkLive) {
+        chkLive.checked = fb.getWorkshopLiveSync();
+        chkLive.disabled = !fb.getConsent();
+      }
+      if (badge) badge.style.display = fb.getWorkshopLiveSync() ? 'inline-flex' : 'none';
+    } else {
+      outBox.style.display = 'grid';
+      inBox.style.display = 'none';
+      if (badge) badge.style.display = 'none';
+    }
+  }
+
+  async function handleCloudAuth(isRegister) {
+    const fb = global.SCSFirebase;
+    if (!fb) {
+      showCloudMsg('Cloud module not loaded.', true);
+      return;
+    }
+    const name = (document.getElementById('fbStudentName') || {}).value || '';
+    const email = ((document.getElementById('fbStudentEmail') || {}).value || '').trim();
+    const pass = (document.getElementById('fbStudentPass') || {}).value || '';
+    if (!email || !email.includes('@') || pass.length < 6) {
+      showCloudMsg('Enter a valid email address and a password of at least 6 characters.', true);
+      return;
+    }
+    const btnIn = document.getElementById('btnFbSignIn');
+    const btnReg = document.getElementById('btnFbRegister');
+    if (btnIn) btnIn.disabled = true;
+    if (btnReg) btnReg.disabled = true;
+    showCloudMsg(isRegister ? 'Registering student account...' : 'Signing in...', false);
+    try {
+      await fb.registerOrSignIn(email, pass, name, isRegister);
+      syncCloudUI();
+      showCloudMsg(isRegister ? 'Student registered & connected!' : 'Signed in & connected!', false);
+      global.CSLUtils.showToast(isRegister ? 'Student account registered!' : 'Signed in to Cloud Sync!', 'success');
+    } catch (err) {
+      const msg = (err && err.message) ? err.message : 'Authentication failed.';
+      showCloudMsg(msg, true);
+      global.CSLUtils.showToast(msg, 'error');
+    } finally {
+      if (btnIn) btnIn.disabled = false;
+      if (btnReg) btnReg.disabled = false;
+    }
+  }
+
   function bindEvents() {
     document.getElementById('btnRetryCamera').addEventListener('click', startCamera);
 
@@ -470,6 +542,44 @@
       return false;
     });
 
+
+    // Cloud Lab Sync & Workshop Live Sync
+    const btnFbIn = document.getElementById('btnFbSignIn');
+    const btnFbReg = document.getElementById('btnFbRegister');
+    const btnFbOut = document.getElementById('btnFbSignOut');
+    const chkConsent = document.getElementById('chkCloudConsent');
+    const chkWorkshop = document.getElementById('chkWorkshopLiveSync');
+    const badgeBtn = document.getElementById('workshopSyncBadge');
+
+    if (btnFbIn) btnFbIn.addEventListener('click', () => handleCloudAuth(false));
+    if (btnFbReg) btnFbReg.addEventListener('click', () => handleCloudAuth(true));
+    if (btnFbOut) btnFbOut.addEventListener('click', async () => {
+      if (global.SCSFirebase) await global.SCSFirebase.signOutStudent();
+      syncCloudUI();
+      showCloudMsg('Signed out.', false);
+      global.CSLUtils.showToast('Signed out of Cloud Sync.', 'info');
+    });
+    if (chkConsent) chkConsent.addEventListener('change', (e) => {
+      if (global.SCSFirebase) global.SCSFirebase.setConsent(e.target.checked);
+      syncCloudUI();
+      showCloudMsg(e.target.checked ? 'Consent enabled.' : 'Consent disabled.', false);
+    });
+    if (chkWorkshop) chkWorkshop.addEventListener('change', (e) => {
+      if (!global.SCSFirebase) return;
+      if (e.target.checked && !global.SCSFirebase.getConsent()) {
+        e.target.checked = false;
+        showCloudMsg('Tick the Consent checkbox above first.', true);
+        return;
+      }
+      global.SCSFirebase.setWorkshopLiveSync(e.target.checked);
+      syncCloudUI();
+      showCloudMsg(e.target.checked ? 'Workshop Live Sync ON — saved selfies will sync live!' : 'Workshop Live Sync OFF.', false);
+    });
+    if (badgeBtn) badgeBtn.addEventListener('click', () => {
+      if (els.settingsBackdrop) els.settingsBackdrop.classList.add('open');
+    });
+    global.addEventListener('scs-auth-changed', syncCloudUI);
+
     window.addEventListener('beforeunload', stopCameraTracks);
   }
 
@@ -485,6 +595,7 @@
     renderFilterCarousel();
     bindEvents();
     refreshGalleryShortcut();
+    syncCloudUI();
 
     if (!settings.onboarded) {
       els.onboardingModal.classList.add('open');

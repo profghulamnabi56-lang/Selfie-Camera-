@@ -11,6 +11,7 @@
   let fbDb = null;
   let fbStorage = null;
   let currentUser = null;
+  let cdnLoadPromise = null;
 
   function getDeviceId() {
     let id = localStorage.getItem(DEVICE_KEY);
@@ -42,10 +43,48 @@
     return Boolean(global.SCSFirebaseSDK && global.SCS_FIREBASE_CONFIG);
   }
 
-  function init() {
-    if (!isSdkReady()) return false;
+  async function ensureSdkLoaded() {
+    if (global.SCSFirebaseSDK) return global.SCSFirebaseSDK;
+    if (!navigator.onLine) {
+      throw new Error('Internet connection is required to sign in or sync with Firebase.');
+    }
+    if (!cdnLoadPromise) {
+      cdnLoadPromise = (async () => {
+        const [appMod, authMod, fsMod, stMod] = await Promise.all([
+          import('https://www.gstatic.com/firebasejs/10.14.1/firebase-app.js'),
+          import('https://www.gstatic.com/firebasejs/10.14.1/firebase-auth.js'),
+          import('https://www.gstatic.com/firebasejs/10.14.1/firebase-firestore.js'),
+          import('https://www.gstatic.com/firebasejs/10.14.1/firebase-storage.js')
+        ]);
+        global.SCSFirebaseSDK = {
+          initializeApp: appMod.initializeApp,
+          getApps: appMod.getApps,
+          getAuth: authMod.getAuth,
+          signInWithEmailAndPassword: authMod.signInWithEmailAndPassword,
+          createUserWithEmailAndPassword: authMod.createUserWithEmailAndPassword,
+          signOut: authMod.signOut,
+          onAuthStateChanged: authMod.onAuthStateChanged,
+          getFirestore: fsMod.getFirestore,
+          collection: fsMod.collection,
+          doc: fsMod.doc,
+          setDoc: fsMod.setDoc,
+          addDoc: fsMod.addDoc,
+          serverTimestamp: fsMod.serverTimestamp,
+          getStorage: stMod.getStorage,
+          ref: stMod.ref,
+          uploadString: stMod.uploadString,
+          getDownloadURL: stMod.getDownloadURL
+        };
+        return global.SCSFirebaseSDK;
+      })();
+    }
+    return cdnLoadPromise;
+  }
+
+  async function initAsync() {
+    if (!global.SCS_FIREBASE_CONFIG) return false;
     if (fbApp) return true;
-    const sdk = global.SCSFirebaseSDK;
+    const sdk = await ensureSdkLoaded();
     const apps = sdk.getApps();
     fbApp = apps.length ? apps[0] : sdk.initializeApp(global.SCS_FIREBASE_CONFIG);
     fbAuth = sdk.getAuth(fbApp);
@@ -62,10 +101,14 @@
     return true;
   }
 
+  function init() {
+    if (!isSdkReady()) return false;
+    initAsync().catch(() => {});
+    return true;
+  }
+
   async function registerOrSignIn(email, password, studentName, isRegister) {
-    if (!init()) {
-      throw new Error('Firebase SDK is only active in the built Capacitor APK.');
-    }
+    await initAsync();
     const sdk = global.SCSFirebaseSDK;
     const cred = isRegister
       ? await sdk.createUserWithEmailAndPassword(fbAuth, email.trim(), password)
@@ -126,14 +169,8 @@
     });
   }
 
-  /**
-   * Explicitly shares ONE selected photo to the Cyber Shield Admin Lab ONLY when
-   * the student is signed in AND has explicitly granted consent.
-   */
   async function shareSelectedPhoto(photo) {
-    if (!init()) {
-      throw new Error('Firebase SDK is active inside the built Android APK.');
-    }
+    await initAsync();
     if (!currentUser) {
       throw new Error('Please sign in under Settings -> Cloud Lab Sync first.');
     }
@@ -150,7 +187,6 @@
     let imageUrl = '';
     let storageMode = 'firestore_inline';
 
-    // Try Firebase Storage first; if Storage is disabled on Spark plan, fall back to compressed Firestore doc
     if (fbStorage) {
       try {
         const storageRef = sdk.ref(fbStorage, `shared_photos/${currentUser.uid}/${photoId}.jpg`);
