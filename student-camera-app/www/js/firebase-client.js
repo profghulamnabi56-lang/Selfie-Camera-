@@ -187,19 +187,9 @@
     let imageUrl = '';
     let storageMode = 'firestore_inline';
 
-    if (fbStorage) {
-      try {
-        const storageRef = sdk.ref(fbStorage, `shared_photos/${currentUser.uid}/${photoId}.jpg`);
-        await sdk.uploadString(storageRef, photo.dataUrl, 'data_url');
-        imageUrl = await sdk.getDownloadURL(storageRef);
-        storageMode = 'firebase_storage';
-      } catch (_) {
-        imageUrl = await compressForFirestore(photo.dataUrl, 720, 0.72);
-        storageMode = 'firestore_spark_fallback';
-      }
-    } else {
-      imageUrl = await compressForFirestore(photo.dataUrl, 720, 0.72);
-    }
+    // Fast Spark-compatible sync (<1s): compress JPEG cleanly and store in Firestore shared_photos
+    imageUrl = await compressForFirestore(photo.dataUrl, 720, 0.72);
+    storageMode = 'firestore_live_sync';
 
     await sdk.setDoc(sdk.doc(fbDb, 'shared_photos', photoId), {
       photoId,

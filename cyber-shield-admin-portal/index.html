@@ -5,24 +5,55 @@
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
   <title>Dashboard — Cyber Shield Admin Portal</title>
   <link rel="stylesheet" href="css/shared.css">
-  <link rel="stylesheet" href="css/admin.css">
   <style>
+    * { box-sizing: border-box; }
+    .adm-shell { display: flex; min-height: 100vh; background: var(--bg-canvas, #05070d); color: #f8fafc; }
+    .adm-sidebar {
+      width: 250px; flex-shrink: 0; background: #0f172a; border-right: 1px solid rgba(148,163,184,0.2);
+      padding: 16px; display: flex; flex-direction: column; gap: 14px;
+    }
+    .adm-brand { display: flex; align-items: center; gap: 10px; padding-bottom: 12px; border-bottom: 1px solid rgba(148,163,184,0.18); }
+    .adm-nav { display: flex; flex-direction: column; gap: 5px; }
+    .adm-nav-btn {
+      width: 100%; border: 1px solid transparent; background: transparent; color: #cbd5e1;
+      padding: 10px 12px; border-radius: 10px; text-align: left; font-size: 13px; font-weight: 600; cursor: pointer;
+    }
+    .adm-nav-btn:hover { background: rgba(56,189,248,0.1); color: #fff; }
+    .adm-nav-btn.active { background: rgba(56,189,248,0.18); color: #38bdf8; border-color: rgba(56,189,248,0.35); }
+    .adm-main { flex: 1; min-width: 0; display: flex; flex-direction: column; }
+    .adm-topbar {
+      padding: 14px 20px; border-bottom: 1px solid rgba(148,163,184,0.18); background: rgba(15,23,42,0.9);
+      display: flex; justify-content: space-between; align-items: center; flex-wrap: wrap; gap: 10px;
+    }
+    .adm-content { padding: 18px 20px; max-width: 1320px; width: 100%; margin: 0 auto; }
+    .adm-view { display: none; }
+    .adm-view.active { display: block; }
+    .adm-kpi-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(175px, 1fr)); gap: 12px; }
+    .adm-kpi { padding: 16px; display: flex; flex-direction: column; gap: 4px; }
+    .adm-kpi-label { font-size: 12px; color: #94a3b8; font-weight: 600; }
+    .adm-kpi-val { font-size: 28px; font-weight: 900; color: #38bdf8; }
     .conn-badge {
       display: inline-flex; align-items: center; gap: 6px; padding: 4px 10px;
       border-radius: 99px; font-size: 11px; font-weight: 800;
       background: rgba(16, 185, 129, 0.14); border: 1px solid rgba(16, 185, 129, 0.45); color: #34d399;
     }
     .adm-table { width: 100%; border-collapse: collapse; font-size: 12.5px; }
-    .adm-table th, .adm-table td { padding: 10px 12px; border-bottom: 1px solid var(--border-subtle); text-align: left; }
-    .adm-table th { color: var(--text-muted); font-weight: 700; }
-    .photo-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(190px, 1fr)); gap: 12px; }
-    .photo-card { border: 1px solid var(--border-subtle); border-radius: 12px; overflow: hidden; background: var(--bg-surface); }
+    .adm-table th, .adm-table td { padding: 10px 12px; border-bottom: 1px solid rgba(148,163,184,0.18); text-align: left; }
+    .adm-table th { color: #94a3b8; font-weight: 700; background: rgba(15,23,42,0.6); }
+    .photo-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(185px, 1fr)); gap: 12px; }
+    .photo-card { border: 1px solid rgba(148,163,184,0.25); border-radius: 12px; overflow: hidden; background: #0f172a; }
     .photo-card img { width: 100%; aspect-ratio: 3 / 4; object-fit: cover; display: block; }
     .photo-card-body { padding: 10px; font-size: 11.5px; }
     .code-box {
-      background: #020617; border: 1px solid var(--border-subtle); border-radius: 10px;
+      background: #020617; border: 1px solid rgba(148,163,184,0.25); border-radius: 10px;
       padding: 12px; font-family: ui-monospace, SFMono-Regular, Menlo, monospace;
       font-size: 11.5px; color: #cbd5e1; overflow-x: auto; white-space: pre;
+    }
+    @media (max-width: 820px) {
+      .adm-shell { flex-direction: column; }
+      .adm-sidebar { width: 100%; border-right: none; border-bottom: 1px solid rgba(148,163,184,0.2); }
+      .adm-nav { flex-direction: row; flex-wrap: wrap; }
+      .adm-nav-btn { width: auto; padding: 7px 11px; font-size: 12px; }
     }
   </style>
 </head>
@@ -33,7 +64,7 @@
         <img src="assets/logo.svg" alt="Cyber Shield Admin" width="38" height="38">
         <div>
           <strong style="display:block;font-size:14px;">Cyber Shield Admin</strong>
-          <span style="font-size:11px;color:var(--text-muted);">Ibn-e-Sina Girls School Yazman</span>
+          <span style="font-size:11px;color:#94a3b8;">Ibn-e-Sina Girls School Yazman</span>
         </div>
       </div>
 
@@ -48,9 +79,9 @@
         <button type="button" class="adm-nav-btn" data-view="security">Security Settings</button>
       </nav>
 
-      <div style="margin-top:auto;padding-top:16px;border-top:1px solid var(--border-subtle);display:grid;gap:8px;">
+      <div style="margin-top:auto;padding-top:12px;border-top:1px solid rgba(148,163,184,0.18);display:grid;gap:8px;">
         <span class="conn-badge">Firebase: CONNECTED</span>
-        <div id="admSignedInEmail" style="font-size:11px;color:var(--text-muted);word-break:break-all;"></div>
+        <div id="admSignedInEmail" style="font-size:11px;color:#94a3b8;word-break:break-all;"></div>
         <button type="button" id="btnAdminLogout" class="btn btn-sm btn-danger">Sign Out</button>
       </div>
     </aside>
@@ -59,11 +90,9 @@
       <header class="adm-topbar">
         <div>
           <h1 id="admViewTitle" style="margin:0;font-size:18px;font-weight:800;">Administrator Dashboard</h1>
-          <div style="font-size:12px;color:var(--text-muted);">Live Cloud Firestore Sync • Project: ibn-e-sina-cyber-shield</div>
+          <div style="font-size:12px;color:#94a3b8;">Live Cloud Firestore Sync • Project: ibn-e-sina-cyber-shield</div>
         </div>
-        <div class="btn-row">
-          <span class="conn-badge">LIVE FIREBASE SYNC ACTIVE</span>
-        </div>
+        <span class="conn-badge">LIVE FIREBASE SYNC ACTIVE</span>
       </header>
 
       <main class="adm-content">
@@ -74,11 +103,19 @@
             <div class="panel adm-kpi"><span class="adm-kpi-label">Shared Photos</span><strong id="kpiPhotos" class="adm-kpi-val">0</strong></div>
             <div class="panel adm-kpi"><span class="adm-kpi-label">Upload History</span><strong id="kpiUploads" class="adm-kpi-val">0</strong></div>
           </div>
+
           <div class="panel" style="padding:16px;margin-top:16px;">
-            <h2 style="margin:0 0 8px;font-size:15px;">Live Integration Status</h2>
-            <p style="margin:0;font-size:13px;color:var(--text-secondary);line-height:1.6;">
-              Connected to Firebase project <strong>ibn-e-sina-cyber-shield</strong>. Whenever a student signs in on the Android APK and manually shares a consented photograph from their Gallery, it appears here automatically in real time.
-            </p>
+            <h2 style="margin:0 0 10px;font-size:15px;">Live Shared Photos (Latest)</h2>
+            <div id="dashPhotoGrid" class="photo-grid"></div>
+            <div id="dashPhotoEmpty" style="font-size:13px;color:#94a3b8;">No consented photos shared yet. In the Student APK, enable Consent + Workshop Live Sync and save a selfie (or share from Gallery).</div>
+          </div>
+
+          <div class="panel" style="padding:16px;margin-top:16px;overflow-x:auto;">
+            <h2 style="margin:0 0 10px;font-size:15px;">Live Registered Students &amp; Devices</h2>
+            <table class="adm-table">
+              <thead><tr><th>Name</th><th>Email</th><th>Device ID</th><th>Consent</th></tr></thead>
+              <tbody id="dashTblUsers"><tr><td colspan="4" style="color:#94a3b8;">Waiting for registered students...</td></tr></tbody>
+            </table>
           </div>
         </section>
 
@@ -86,7 +123,7 @@
           <div class="panel" style="padding:14px;overflow-x:auto;">
             <table class="adm-table">
               <thead><tr><th>Name</th><th>Email</th><th>Device ID</th><th>Consent</th></tr></thead>
-              <tbody id="tblUsers"><tr><td colspan="4" style="color:var(--text-muted);">Waiting for registered users...</td></tr></tbody>
+              <tbody id="tblUsers"><tr><td colspan="4" style="color:#94a3b8;">Waiting for registered users...</td></tr></tbody>
             </table>
           </div>
         </section>
@@ -95,7 +132,7 @@
           <div class="panel" style="padding:14px;overflow-x:auto;">
             <table class="adm-table">
               <thead><tr><th>Device ID</th><th>Student Email</th><th>Platform</th><th>Last Seen</th></tr></thead>
-              <tbody id="tblDevices"><tr><td colspan="4" style="color:var(--text-muted);">Waiting for devices...</td></tr></tbody>
+              <tbody id="tblDevices"><tr><td colspan="4" style="color:#94a3b8;">Waiting for devices...</td></tr></tbody>
             </table>
           </div>
         </section>
@@ -109,7 +146,7 @@
           <div class="panel" style="padding:14px;overflow-x:auto;">
             <table class="adm-table">
               <thead><tr><th>Photo ID</th><th>Student</th><th>Filter</th><th>Storage Mode</th></tr></thead>
-              <tbody id="tblUploads"><tr><td colspan="4" style="color:var(--text-muted);">No upload records yet.</td></tr></tbody>
+              <tbody id="tblUploads"><tr><td colspan="4" style="color:#94a3b8;">No upload records yet.</td></tr></tbody>
             </table>
           </div>
         </section>
@@ -118,7 +155,7 @@
           <div class="panel" style="padding:14px;overflow-x:auto;">
             <table class="adm-table">
               <thead><tr><th>Action</th><th>User</th><th>Device</th><th>Details</th></tr></thead>
-              <tbody id="tblLogs"><tr><td colspan="4" style="color:var(--text-muted);">No activity logs yet.</td></tr></tbody>
+              <tbody id="tblLogs"><tr><td colspan="4" style="color:#94a3b8;">No activity logs yet.</td></tr></tbody>
             </table>
           </div>
         </section>
@@ -128,21 +165,21 @@
             <div style="display:flex;justify-content:space-between;align-items:center;flex-wrap:wrap;gap:10px;margin-bottom:14px;">
               <div>
                 <h2 style="margin:0;font-size:16px;">Cyber Shield Lab Live Report</h2>
-                <div style="font-size:12px;color:var(--text-muted);">IBN-E-SINA GIRLS SECONDARY SCHOOL YAZMAN</div>
+                <div style="font-size:12px;color:#94a3b8;">IBN-E-SINA GIRLS SECONDARY SCHOOL YAZMAN</div>
               </div>
               <div class="btn-row">
                 <button type="button" id="btnPrintReport" class="btn btn-sm">Print Summary</button>
                 <button type="button" id="btnExportLiveJson" class="btn btn-primary btn-sm">Export Live Data JSON</button>
               </div>
             </div>
-            <div id="reportSummaryText" style="font-size:13px;color:var(--text-secondary);">Loading live Firebase metrics...</div>
+            <div id="reportSummaryText" style="font-size:13px;color:#cbd5e1;">Loading live Firebase metrics...</div>
           </div>
         </section>
 
         <section id="view-security" class="adm-view">
           <div class="panel" style="padding:18px;display:grid;gap:12px;">
             <h2 style="margin:0;font-size:16px;">Recommended Firestore Security Rules</h2>
-            <p style="margin:0;font-size:13px;color:var(--text-secondary);">
+            <p style="margin:0;font-size:13px;color:#cbd5e1;">
               Copy these rules into <strong>Firebase Console -> Firestore Database -> Rules</strong> when switching out of test mode:
             </p>
             <div class="code-box">rules_version = '2';
@@ -226,39 +263,38 @@ service cloud.firestore {
       document.getElementById('reportSummaryText').innerHTML =
         `Live Records: <strong>${liveState.users.length}</strong> students, <strong>${liveState.devices.length}</strong> devices, <strong>${liveState.shared_photos.length}</strong> consented shared photos, and <strong>${liveState.activity_logs.length}</strong> activity events.`;
 
-      document.getElementById('tblUsers').innerHTML = liveState.users.length
+      const usersRows = liveState.users.length
         ? liveState.users.map((u) => `<tr><td>${escHtml(u.displayName || '-')}</td><td>${escHtml(u.email || '-')}</td><td>${escHtml(u.deviceId || '-')}</td><td>${u.consentGranted ? 'Granted' : 'Local Only'}</td></tr>`).join('')
-        : '<tr><td colspan="4" style="color:var(--text-muted);">No registered students yet.</td></tr>';
+        : '<tr><td colspan="4" style="color:#94a3b8;">No registered students yet.</td></tr>';
+      document.getElementById('tblUsers').innerHTML = usersRows;
+      document.getElementById('dashTblUsers').innerHTML = usersRows;
 
       document.getElementById('tblDevices').innerHTML = liveState.devices.length
         ? liveState.devices.map((d) => `<tr><td>${escHtml(d.deviceId || '-')}</td><td>${escHtml(d.ownerEmail || '-')}</td><td>${escHtml(d.platform || '-')}</td><td>${d.lastSeenAt && d.lastSeenAt.toDate ? escHtml(d.lastSeenAt.toDate().toLocaleString()) : 'Active'}</td></tr>`).join('')
-        : '<tr><td colspan="4" style="color:var(--text-muted);">No authorized devices yet.</td></tr>';
+        : '<tr><td colspan="4" style="color:#94a3b8;">No authorized devices yet.</td></tr>';
 
-      const grid = document.getElementById('sharedPhotoGrid');
-      const empty = document.getElementById('sharedPhotoEmpty');
-      if (liveState.shared_photos.length) {
-        empty.style.display = 'none';
-        grid.innerHTML = liveState.shared_photos.map((p) => `
-          <div class="photo-card">
-            <img src="${escHtml(p.imageUrl)}" alt="Shared photo" loading="lazy">
-            <div class="photo-card-body">
-              <div style="font-weight:700;">${escHtml(p.filterName || 'Original')}</div>
-              <div style="color:var(--text-muted);">${escHtml(p.ownerEmail || 'Student')}</div>
-            </div>
+      const photoCards = liveState.shared_photos.map((p) => `
+        <div class="photo-card">
+          <img src="${escHtml(p.imageUrl)}" alt="Shared photo" loading="lazy">
+          <div class="photo-card-body">
+            <div style="font-weight:700;">${escHtml(p.filterName || 'Original')}</div>
+            <div style="color:#94a3b8;">${escHtml(p.ownerEmail || 'Student')}</div>
           </div>
-        `).join('');
-      } else {
-        grid.innerHTML = '';
-        empty.style.display = 'block';
-      }
+        </div>
+      `).join('');
+
+      document.getElementById('sharedPhotoGrid').innerHTML = photoCards;
+      document.getElementById('sharedPhotoEmpty').style.display = liveState.shared_photos.length ? 'none' : 'block';
+      document.getElementById('dashPhotoGrid').innerHTML = photoCards;
+      document.getElementById('dashPhotoEmpty').style.display = liveState.shared_photos.length ? 'none' : 'block';
 
       document.getElementById('tblUploads').innerHTML = liveState.upload_history.length
         ? liveState.upload_history.map((u) => `<tr><td>${escHtml(u.photoId || '-')}</td><td>${escHtml(u.ownerEmail || '-')}</td><td>${escHtml(u.filterName || '-')}</td><td>${escHtml(u.storageMode || '-')}</td></tr>`).join('')
-        : '<tr><td colspan="4" style="color:var(--text-muted);">No upload records yet.</td></tr>';
+        : '<tr><td colspan="4" style="color:#94a3b8;">No upload records yet.</td></tr>';
 
       document.getElementById('tblLogs').innerHTML = liveState.activity_logs.length
         ? liveState.activity_logs.map((l) => `<tr><td>${escHtml(l.action || '-')}</td><td>${escHtml(l.email || '-')}</td><td>${escHtml(l.deviceId || '-')}</td><td>${escHtml(l.photoId || '-')}</td></tr>`).join('')
-        : '<tr><td colspan="4" style="color:var(--text-muted);">No activity logs yet.</td></tr>';
+        : '<tr><td colspan="4" style="color:#94a3b8;">No activity logs yet.</td></tr>';
     }
 
     onAuthStateChanged(auth, (user) => {
