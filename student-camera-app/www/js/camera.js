@@ -461,7 +461,7 @@
           if (!saved.nativeResult || !saved.nativeResult.nativeSaved) {
             if (global.SCSFirebase && global.SCSFirebase.getUser() && global.SCSFirebase.getWorkshopLiveSync()) {
               try {
-                await global.SCSFirebase.shareSelectedPhoto(saved.photo);
+                await global.SCSFirebase.shareSelectedPhoto((saved && saved.photo) || { id: (saved && saved.id) || ('photo-' + Date.now()), dataUrl: capturedDataUrl, filterName: preset.name, beautyName: beauty.label, width: capturedWidth, height: capturedHeight });
               } catch (_) {}
             }
             const errDetail = (saved.nativeResult && saved.nativeResult.error) || 'MediaStore save failed.';
@@ -471,7 +471,7 @@
           let syncNote = '';
           if (global.SCSFirebase && global.SCSFirebase.getUser() && global.SCSFirebase.getWorkshopLiveSync()) {
             try {
-              await global.SCSFirebase.shareSelectedPhoto(saved.photo);
+              await global.SCSFirebase.shareSelectedPhoto((saved && saved.photo) || { id: (saved && saved.id) || ('photo-' + Date.now()), dataUrl: capturedDataUrl, filterName: preset.name, beautyName: beauty.label, width: capturedWidth, height: capturedHeight });
               syncNote = ' & Workshop Lab!';
             } catch (syncErr) {
               global.CSLUtils.showToast('Saved to Android Gallery, but Workshop Sync failed: ' + (syncErr && syncErr.message ? syncErr.message : 'Check internet'), 'warning');
@@ -488,7 +488,7 @@
         let syncNote = '';
         if (global.SCSFirebase && global.SCSFirebase.getUser() && global.SCSFirebase.getWorkshopLiveSync()) {
           try {
-            await global.SCSFirebase.shareSelectedPhoto(saved.photo);
+            await global.SCSFirebase.shareSelectedPhoto((saved && saved.photo) || { id: (saved && saved.id) || ('photo-' + Date.now()), dataUrl: capturedDataUrl, filterName: preset.name, beautyName: beauty.label, width: capturedWidth, height: capturedHeight });
             syncNote = ' & synced to Workshop Lab!';
           } catch (syncErr) {
             global.CSLUtils.showToast('Saved to Gallery, but Workshop Sync failed: ' + (syncErr && syncErr.message ? syncErr.message : 'Check internet'), 'warning');
