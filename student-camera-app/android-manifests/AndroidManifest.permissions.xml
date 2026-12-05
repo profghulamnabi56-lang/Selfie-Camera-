@@ -1,18 +1,13 @@
-<!--
-  ANDROID MANIFEST PERMISSIONS SNIPPET
-  Merge these permissions into android/app/src/main/AndroidManifest.xml
-  after running: npx cap add android
--->
 <manifest xmlns:android="http://schemas.android.com/apk/res/android">
-  <!-- Live Camera & Front/Rear Hardware Features -->
   <uses-permission android:name="android.permission.CAMERA" />
   <uses-feature android:name="android.hardware.camera" android:required="true" />
   <uses-feature android:name="android.hardware.camera.front" android:required="false" />
   <uses-feature android:name="android.hardware.camera.autofocus" android:required="false" />
   <uses-feature android:name="android.hardware.camera.flash" android:required="false" />
 
-  <!-- Saving Photos to Native Android Gallery (Android 13+ and Legacy) -->
+  <!-- Required by @capacitor-community/media v7 for saving to Android Gallery -->
   <uses-permission android:name="android.permission.READ_MEDIA_IMAGES" />
-  <uses-permission android:name="android.permission.READ_EXTERNAL_STORAGE" android:maxSdkVersion="32" />
-  <uses-permission android:name="android.permission.WRITE_EXTERNAL_STORAGE" android:maxSdkVersion="28" />
+  <uses-permission android:name="android.permission.READ_MEDIA_VIDEO" />
+  <uses-permission android:name="android.permission.READ_EXTERNAL_STORAGE" />
+  <uses-permission android:name="android.permission.WRITE_EXTERNAL_STORAGE" />
 </manifest>

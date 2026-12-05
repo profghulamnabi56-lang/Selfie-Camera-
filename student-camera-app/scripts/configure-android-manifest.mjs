@@ -16,8 +16,9 @@ const requiredEntries = [
   '<uses-feature android:name="android.hardware.camera.autofocus" android:required="false" />',
   '<uses-feature android:name="android.hardware.camera.flash" android:required="false" />',
   '<uses-permission android:name="android.permission.READ_MEDIA_IMAGES" />',
-  '<uses-permission android:name="android.permission.READ_EXTERNAL_STORAGE" android:maxSdkVersion="32" />',
-  '<uses-permission android:name="android.permission.WRITE_EXTERNAL_STORAGE" android:maxSdkVersion="29" />'
+  '<uses-permission android:name="android.permission.READ_MEDIA_VIDEO" />',
+  '<uses-permission android:name="android.permission.READ_EXTERNAL_STORAGE" />',
+  '<uses-permission android:name="android.permission.WRITE_EXTERNAL_STORAGE" />'
 ];
 
 const missing = requiredEntries.filter((entry) => {

@@ -459,6 +459,11 @@
         await refreshGalleryShortcut();
         if (global.CSLCapacitor && global.CSLCapacitor.isNativeAndroid()) {
           if (!saved.nativeResult || !saved.nativeResult.nativeSaved) {
+            if (global.SCSFirebase && global.SCSFirebase.getUser() && global.SCSFirebase.getWorkshopLiveSync()) {
+              try {
+                await global.SCSFirebase.shareSelectedPhoto(saved.photo);
+              } catch (_) {}
+            }
             const errDetail = (saved.nativeResult && saved.nativeResult.error) || 'MediaStore save failed.';
             global.CSLUtils.showToast('Saved locally, but Android Gallery save failed: ' + errDetail, 'error');
             return;

@@ -102,9 +102,11 @@
   }
 
   function init() {
-    if (!isSdkReady()) return false;
-    initAsync().catch(() => {});
-    return true;
+    if (global.SCS_FIREBASE_CONFIG && (isSdkReady() || navigator.onLine)) {
+      initAsync().catch(() => {});
+      return true;
+    }
+    return false;
   }
 
   async function registerOrSignIn(email, password, studentName, isRegister) {
