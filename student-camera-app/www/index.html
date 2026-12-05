@@ -107,7 +107,7 @@
 
   <!-- Camera Settings Bottom Sheet -->
   <div id="settingsSheetBackdrop" class="settings-sheet-backdrop">
-    <div class="settings-sheet">
+    <div class="settings-sheet" style="max-height:84vh;overflow-y:auto;">
       <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:10px;">
         <h3 style="margin:0;font-size:17px;">Camera Settings</h3>
         <button type="button" id="btnCloseSettings" class="btn btn-sm">Done</button>
@@ -126,8 +126,36 @@
         <span class="badge badge-success">Offline Local Only</span>
       </div>
       <div class="setting-row">
-        <span>Cloud Sync (Future Phase)</span>
-        <span class="badge badge-neutral">Not Connected</span>
+        <span>Cloud Lab Sync</span>
+        <span id="fbStatusBadge" class="badge badge-success">Firebase Connected (Opt-In)</span>
+      </div>
+
+      <div style="margin-top:12px;padding-top:12px;border-top:1px solid var(--border-subtle);">
+        <strong style="display:block;font-size:13px;margin-bottom:4px;">Cloud Lab Sync (Consent &amp; Workshop Demo)</strong>
+        <p id="cloudSyncNote" style="margin:0 0 8px;font-size:11.5px;color:var(--text-muted);line-height:1.45;">
+          Your camera and gallery work 100% offline. Sign in below only if you want to share selected photos or turn on Workshop Live Sync.
+        </p>
+        <div id="cloudSignedOutBox" style="display:grid;gap:7px;">
+          <input id="fbStudentName" class="field" type="text" placeholder="Student Name (for registration)" style="padding:7px 10px;font-size:12px;">
+          <input id="fbStudentEmail" class="field" type="email" placeholder="Student Email (e.g. ayesha@ibnesina.edu.pk)" style="padding:7px 10px;font-size:12px;">
+          <input id="fbStudentPass" class="field" type="password" placeholder="Password (6+ characters)" style="padding:7px 10px;font-size:12px;">
+          <div style="display:flex;gap:8px;">
+            <button type="button" id="btnFbSignIn" class="btn btn-primary btn-sm" style="flex:1;">Sign In</button>
+            <button type="button" id="btnFbRegister" class="btn btn-sm" style="flex:1;">Register</button>
+          </div>
+        </div>
+        <div id="cloudSignedInBox" style="display:none;gap:8px;">
+          <div id="fbUserLabel" style="font-size:12px;color:#34d399;font-weight:700;"></div>
+          <label style="display:flex;align-items:flex-start;gap:7px;font-size:12px;cursor:pointer;">
+            <input type="checkbox" id="chkCloudConsent" style="margin-top:2px;">
+            <span>I consent to manually share selected photos from my Gallery to Cyber Shield Lab.</span>
+          </label>
+          <label style="display:flex;align-items:flex-start;gap:7px;font-size:12px;cursor:pointer;">
+            <input type="checkbox" id="chkWorkshopLiveSync" style="margin-top:2px;">
+            <span><strong>Workshop Live Sync:</strong> Auto-sync each saved selfie to Admin Portal during live demo (shows visible badge).</span>
+          </label>
+          <button type="button" id="btnFbSignOut" class="btn btn-sm btn-danger">Sign Out</button>
+        </div>
       </div>
 
       <div class="notice-box info" style="margin-top:14px;">
